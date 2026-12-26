@@ -1,37 +1,67 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://valorem-backend.onrender.com/api",
-  withCredentials: true, // Required to pass credentials across domains securely
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: "http://localhost:8081/api",
 });
+
+// Automatically attach JWT token to every request when logged in
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem("valorem_token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// ───────── AUTH APIs ─────────
+
+export const registerUser = (data) => API.post("/auth/register", data);
+
+export const loginUser = (data) => API.post("/auth/login", data);
+
+export const getCurrentUser = () => API.get("/auth/me");
 
 // ───────── ASSET APIs ─────────
 
-// Get all assets
 export const getAssets = () => API.get("/assets");
 
-// Get asset by ID
-export const getAssetById = (id: string | number) => API.get(`/assets/${id}`);
+export const getAssetById = (id) => API.get(`/assets/${id}`);
 
-// Get by category (optional)
-export const getAssetsByCategory = (category: string) =>
+export const getAssetsByCategory = (category) =>
   API.get(`/assets/category/${category}`);
 
+// ───────── PORTFOLIO APIs ─────────
 
-// ───────── TRADE & PORTFOLIO APIs ─────────
-
-// Fetch all logged transactions/holdings for the dashboard
 export const getPortfolioHoldings = () => API.get("/portfolio");
+export const getPortfolio = getPortfolioHoldings;
 
-// Buy tokens
-export const buyAsset = (assetId: string | number, quantity: number) =>
+// ───────── TRADE APIs ─────────
+
+export const buyAsset = (assetId, quantity) =>
   API.post(`/trade/buy?assetId=${assetId}&quantity=${quantity}`);
 
-// Sell tokens
-export const sellAsset = (assetId: string | number, quantity: number) =>
+export const sellAsset = (assetId, quantity) =>
   API.post(`/trade/sell?assetId=${assetId}&quantity=${quantity}`);
 
-export default API;
+// ───────── PROPERTY LISTING APIs (Phase 2) ─────────
+
+// Do NOT set Content-Type manually — browser adds the multipart boundary automatically
+export const submitProperty = (formData) => API.post("/properties", formData);
+
+export const getMySubmissions = () => API.get("/properties/my-submissions");
+
+// ───────── ADMIN PROPERTY REVIEW APIs (Phase 2) ─────────
+
+export const getAdminPendingProperties = () =>
+  API.get("/admin/properties/pending");
+
+export const getAdminAllProperties = () => API.get("/admin/properties");
+
+export const approveProperty = (id) =>
+  API.post(`/admin/properties/${id}/approve`);
+
+export const rejectProperty = (id, reason) =>
+  API.post(`/admin/properties/${id}/reject`, { reason });
+
+export const updatePropertyListingStatus = (id, status) =>
+  API.patch(`/admin/properties/${id}/listing-status?status=${status}`);

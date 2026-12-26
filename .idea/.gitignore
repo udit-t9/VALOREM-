@@ -8,3 +8,9 @@
 /dataSources.local.xml
 # Editor-based HTTP Client requests
 /httpRequests/
+uploads/
+target/
+node_modules/
+.env
+*.mv.db
+*.trace.db

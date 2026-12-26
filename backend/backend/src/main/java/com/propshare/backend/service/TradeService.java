@@ -1,11 +1,13 @@
 package com.propshare.backend.service;
 
+import com.propshare.backend.entity.ApprovalStatus;
 import com.propshare.backend.entity.Asset;
-import com.propshare.backend.entity.Transaction;
+import com.propshare.backend.entity.ListingStatus;
 import com.propshare.backend.entity.Portfolio;
+import com.propshare.backend.entity.Transaction;
 import com.propshare.backend.repository.AssetRepository;
-import com.propshare.backend.repository.TransactionRepository;
 import com.propshare.backend.repository.PortfolioRepository;
+import com.propshare.backend.repository.TransactionRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -33,22 +35,28 @@ public class TradeService {
         Asset asset = assetRepository.findById(assetId)
                 .orElseThrow(() -> new RuntimeException("Asset not found"));
 
-        // ✅ 2. CHECK TOKEN AVAILABILITY
+        // ✅ 2. BLOCK TRADING ON UNAPPROVED / UNPUBLISHED ASSETS (Phase 2)
+        if (asset.getApprovalStatus() != ApprovalStatus.APPROVED
+                || asset.getListingStatus() != ListingStatus.PUBLISHED) {
+            throw new RuntimeException("Asset is not approved or published for trading");
+        }
+
+        // ✅ 3. CHECK TOKEN AVAILABILITY
         if (asset.getAvailableTokens() < quantity) {
             throw new RuntimeException("Not enough tokens available");
         }
 
-        // ✅ 3. CALCULATE PRICE PER TOKEN
+        // ✅ 4. CALCULATE PRICE PER TOKEN
         double pricePerToken = asset.getTotalValue() / asset.getTotalTokens();
 
-        // ✅ 4. TOTAL COST
+        // ✅ 5. TOTAL COST
         double total = quantity * pricePerToken;
 
-        // ✅ 5. UPDATE AVAILABLE TOKENS
+        // ✅ 6. UPDATE AVAILABLE TOKENS
         asset.setAvailableTokens(asset.getAvailableTokens() - quantity);
         assetRepository.save(asset);
 
-        // ✅ 6. SAVE TRANSACTION
+        // ✅ 7. SAVE TRANSACTION
         Transaction tx = Transaction.builder()
                 .assetId(assetId)
                 .quantity(quantity)
@@ -60,8 +68,8 @@ public class TradeService {
 
         transactionRepository.save(tx);
 
-        // 🔥 7. UPDATE PORTFOLIO (VERY IMPORTANT)
-        Long userId = 1L; // hackathon simplification
+        // 🔥 8. UPDATE PORTFOLIO (VERY IMPORTANT)
+        Long userId = 1L; // hackathon simplification (replaced in Phase 3)
 
         Optional<Portfolio> existing = portfolioRepository
                 .findByAssetIdAndUserId(assetId, userId);

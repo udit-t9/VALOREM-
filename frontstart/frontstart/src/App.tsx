@@ -9,10 +9,12 @@ import Marketplace from './components/Marketplace';
 import AssetDetails from './components/AssetDetails';
 import Portfolio from './components/Portfolio';
 import IssuerPortal from './components/IssuerPortal';
+import LoginPage from './components/LoginPage';
+import { type AuthUser } from './components/AuthModal';
 import type { View, Asset } from './data';
 
 // ✅ TOAST IMPORT
-import { Toaster } from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
 
 // ─── Currency Toggle ─────────────────────────────────────────────────────────
 const CurrencyToggle = () => {
@@ -41,6 +43,15 @@ const CurrencyToggle = () => {
 function App() {
   const [view, setView] = useState<View>('home');
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    try {
+      const saved = localStorage.getItem('valorem_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
   const handleSetView = (v: View) => {
     setView(v);
@@ -50,6 +61,13 @@ function App() {
   const handleSelectAsset = (asset: Asset) => {
     setSelectedAsset(asset);
     handleSetView('asset_details');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('valorem_token');
+    localStorage.removeItem('valorem_user');
+    setUser(null);
+    toast.success('Signed out');
   };
 
   return (
@@ -92,9 +110,22 @@ function App() {
 
             <div className="flex gap-3 ml-4">
               <CurrencyToggle />
-              <button className="bg-white text-black rounded-md px-5 py-2 text-sm font-medium">
-                Connect
-              </button>
+              {user ? (
+                <button
+                  onClick={handleLogout}
+                  title="Click to sign out"
+                  className="bg-white text-black rounded-md px-5 py-2 text-sm font-medium"
+                >
+                  {user.fullName}
+                </button>
+              ) : (
+                <button
+                  onClick={() => setAuthOpen(true)}
+                  className="bg-white text-black rounded-md px-5 py-2 text-sm font-medium"
+                >
+                  Connect
+                </button>
+              )}
             </div>
           </div>
         </nav>
@@ -133,6 +164,13 @@ function App() {
         </AnimatePresence>
 
       </main>
+
+      {authOpen && (
+        <LoginPage
+          onClose={() => setAuthOpen(false)}
+          onAuthSuccess={(u) => setUser(u)}
+        />
+      )}
     </div>
   );
 }

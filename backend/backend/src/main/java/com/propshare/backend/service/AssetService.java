@@ -1,6 +1,8 @@
 package com.propshare.backend.service;
 
+import com.propshare.backend.entity.ApprovalStatus;
 import com.propshare.backend.entity.Asset;
+import com.propshare.backend.entity.ListingStatus;
 import com.propshare.backend.repository.AssetRepository;
 import org.springframework.stereotype.Service;
 
@@ -16,14 +18,20 @@ public class AssetService {
     }
 
     public List<Asset> getAllAssets() {
-        return assetRepository.findAll();
+        return assetRepository.findByApprovalStatusAndListingStatus(
+                ApprovalStatus.APPROVED, ListingStatus.PUBLISHED
+        );
     }
 
     public Asset getAssetById(Long id) {
-        return assetRepository.findById(id).orElse(null);
+        return assetRepository.findByIdAndApprovalStatusAndListingStatus(
+                id, ApprovalStatus.APPROVED, ListingStatus.PUBLISHED
+        ).orElse(null);
     }
 
     public List<Asset> getByCategory(String category) {
-        return assetRepository.findByCategory(category);
+        return assetRepository.findByCategoryAndApprovalStatusAndListingStatus(
+                category, ApprovalStatus.APPROVED, ListingStatus.PUBLISHED
+        );
     }
 }

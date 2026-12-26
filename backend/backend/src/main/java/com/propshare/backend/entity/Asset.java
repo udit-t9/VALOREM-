@@ -3,6 +3,8 @@ package com.propshare.backend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @Setter
@@ -36,6 +38,27 @@ public class Asset {
     private Double totalValue;
     private Integer totalTokens;
     private Integer availableTokens;
+
     @Column(length = 1000)
     private String description;
+
+    // ─── Phase 2: List Property & Approval Lifecycle ───
+    private Long submittedByUserId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private ApprovalStatus approvalStatus;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private ListingStatus listingStatus;
+
+    private Double proposedPricePerToken;
+
+    private LocalDateTime submittedAt;
+    private LocalDateTime reviewedAt;
+    private Long reviewedByAdminId;
+
+    @Column(length = 1000)
+    private String rejectionReason;
 }
