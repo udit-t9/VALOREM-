@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import type { ReactNode } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { TrendingUp, DollarSign, BarChart3, Calendar } from 'lucide-react';
 import clsx from 'clsx';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useCurrency } from '../contexts/CurrencyContext';
-import { getAssets, getPortfolioHoldings } from '../services/api'; // ✅ IMPORT FROM YOUR API.TS
+import { getAssets, getPortfolioHoldings } from '../services/api';
 import { UPCOMING_PAYOUTS, type Asset, type View } from '../data';
 
 interface PortfolioProps {
@@ -29,23 +28,23 @@ export default function Portfolio({ setView, setSelectedAsset }: PortfolioProps)
       .catch(err => console.error("Error loading assets:", err));
   }, []);
 
-  // ✅ FETCH PORTFOLIO HISTORY (Bypasses localhost smoothly!)
+  // ✅ FETCH PORTFOLIO HISTORY
   useEffect(() => {
     getPortfolioHoldings()
       .then(res => setPortfolio(res.data))
       .catch(err => console.error("Error loading portfolio entries:", err));
   }, []);
 
-  // ✅ MERGE DATA (VERY IMPORTANT 🔥)
+  // ✅ MERGE DATA
   const PORTFOLIO_HOLDINGS = portfolio.map(p => {
     const asset = assets.find(a => a.id === p.assetId);
     if (!asset) return null;
 
-    const pricePerToken = asset.totalValue / asset.totalTokens;
+    const pricePerToken = (asset.totalValue ?? 0) / (asset.totalTokens || 1);
 
     return {
       asset,
-      tokensOwned: p.tokensOwned || p.quantity, // Handles both mapping patterns smoothly
+      tokensOwned: p.tokensOwned || p.quantity,
       currentValue: pricePerToken * (p.tokensOwned || p.quantity),
       pnl: 0,
       pnlPercent: 0,

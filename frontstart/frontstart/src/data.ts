@@ -21,6 +21,9 @@ export interface Asset {
   issuer?: string;
   lockupPeriod?: string;
   totalValuation?: number;
+  totalValue?: number;
+  totalTokens?: number;
+  availableTokens?: number;
 }
 
 export interface PortfolioHolding {

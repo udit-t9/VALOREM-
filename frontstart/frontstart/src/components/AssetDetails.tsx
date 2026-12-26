@@ -29,7 +29,7 @@ export default function AssetDetails({ asset, setView }: AssetDetailsProps) {
   }
 
   // ✅ TOKEN LOGIC
-  const pricePerToken = asset.totalValue / asset.totalTokens;
+  const pricePerToken = (asset.totalValue ?? 0) / (asset.totalTokens || 1);
   const estimatedCost = parseFloat(tokenAmount || '0') * pricePerToken;
 
   const priceHistory = useMemo(() => generatePriceHistory(pricePerToken), [pricePerToken]);
@@ -41,7 +41,7 @@ export default function AssetDetails({ asset, setView }: AssetDetailsProps) {
       return;
     }
 
-    if (Number(tokenAmount) > asset.availableTokens) {
+    if (Number(tokenAmount) > (asset.availableTokens ?? 0)) {
       toast.error("Not enough tokens available");
       return;
     }
@@ -133,7 +133,7 @@ export default function AssetDetails({ asset, setView }: AssetDetailsProps) {
                 <AreaChart data={priceHistory}>
                   <XAxis dataKey="month" />
                   <YAxis />
-                  <Tooltip formatter={(v: number) => formatPrice(v)} />
+                  <Tooltip formatter={(v) => formatPrice(Number(v ?? 0))} />
                   <Area dataKey="price" stroke="#4ade80" fillOpacity={0.2} />
                 </AreaChart>
               </ResponsiveContainer>
@@ -157,17 +157,17 @@ export default function AssetDetails({ asset, setView }: AssetDetailsProps) {
 
               <div className="bg-zinc-800 p-3 rounded-lg">
                 <p className="text-xs text-zinc-400">TOTAL VALUE</p>
-                <p className="text-white">{formatPrice(asset.totalValue)}</p>
+                <p className="text-white">{formatPrice(asset.totalValue ?? 0)}</p>
               </div>
 
               <div className="bg-zinc-800 p-3 rounded-lg">
                 <p className="text-xs text-zinc-400">TOTAL TOKENS</p>
-                <p className="text-white">{asset.totalTokens}</p>
+                <p className="text-white">{asset.totalTokens ?? 0}</p>
               </div>
 
               <div className="bg-zinc-800 p-3 rounded-lg col-span-2">
                 <p className="text-xs text-zinc-400">AVAILABLE TOKENS</p>
-                <p className="text-green-400">{asset.availableTokens}</p>
+                <p className="text-green-400">{asset.availableTokens ?? 0}</p>
               </div>
 
             </div>
@@ -216,9 +216,10 @@ export default function AssetDetails({ asset, setView }: AssetDetailsProps) {
             {/* BUTTON */}
             <button
               onClick={tradeTab === 'buy' ? handleBuy : handleSell}
-              className="w-full bg-white text-black py-3 rounded-lg"
+              disabled={loading}
+              className="w-full bg-white text-black py-3 rounded-lg disabled:opacity-50"
             >
-              Confirm Transaction
+              {loading ? 'Processing...' : 'Confirm Transaction'}
             </button>
 
           </div>
@@ -227,7 +228,6 @@ export default function AssetDetails({ asset, setView }: AssetDetailsProps) {
       </div>
 
       {/* PAYMENT */}
-{/* PAYMENT */}
 {showPayment && (
   <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
 
