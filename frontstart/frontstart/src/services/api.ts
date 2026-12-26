@@ -1,7 +1,11 @@
 import axios from "axios";
 
 const API = axios.create({
-baseURL: import.meta.env.VITe || "http://localhost:8081/api",
+baseURL:
+  import.meta.env.VITe ||
+  (import.meta.env.DEV
+    ? "http://localhost:8081/api"
+    : "https://valorem-backend.onrender.com/api"),
 });
 
 // Automatically attach JWT token to every request when logged in
