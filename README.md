@@ -1,6 +1,6 @@
 # 🌍 VALOREM - Tokenized Real-World Asset Investment Platform
 
-> **Live Application Link:** [valorem-neon.vercel.app](https://valorem-neon.vercel.app)
+> **Live Application Link.:** [valorem-neon.vercel.app](https://valorem-neon.vercel.app)
 
 ---
 
