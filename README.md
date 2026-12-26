@@ -1,7 +1,7 @@
 #  VALOREM - Tokenized Real-World Asset Platform
 A full-stack application that lets users buy, sell, and track fractions of high-value real-world assets (like real estate) using virtual tokens
 
-> **Live Application Link:** [valorem-neon.vercel.app](https://valorem-neon.vercel.app)
+> **Live Application Link.:** [valorem-neon.vercel.app](https://valorem-neon.vercel.app)
 
 ---
 
