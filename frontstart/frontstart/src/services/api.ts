@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-baseURL: import.meta.env.VITe || "[invalid URL]",
+baseURL: import.meta.env.VITe || "http://localhost:8081/api",
 });
 
 // Automatically attach JWT token to every request when logged in
